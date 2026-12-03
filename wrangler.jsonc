@@ -1,0 +1,52 @@
+// ============================================================
+//  安城市立桜井中学校 生徒会 — Cloudflare Workers 設定
+//  初回のみやること:
+//    1) `npx wrangler d1 create seitokai` を実行して表示された database_id を
+//       下の "database_id" に貼る
+//    2) `npm run db:init` でテーブルを作成
+//    3) `npm run deploy`
+// ============================================================
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sakurai-seitokai",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-06-01",
+
+  // 静的ファイル（public/ 以下がそのまま配信される）
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+
+  // D1 データベース（チャット・アカウント保存用）
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "seitokai",
+      "database_id": "00000000-0000-0000-0000-000000000000" // ← ここを書き換える
+    }
+  ],
+
+  // Workers AI（ブラウザには見せない。Worker からのみ呼ぶ）
+  "ai": {
+    "binding": "AI"
+  },
+
+  // 定数（ブラウザからは見えない）
+  "vars": {
+    // 使うモデル。日本語が得意なものを選ぶ。
+    // 例: "@cf/google/gemma-3-12b-it"（軽い・日本語そこそこ）
+    //     "@cf/meta/llama-3.3-70b-instruct-fp8-fast"（より高精度・消費大）
+    //     ※ カタログは変わるので、エラーが出たら Cloudflare ダッシュボードの
+    //       「Workers AI」>「Models」で利用可能な名前を確認する
+    "AI_MODEL": "@cf/google/gemma-3-12b-it",
+    // 学習AIの 1 日あたり全体上限（無料枠 10,000 neurons/日 を目安に）
+    "AI_DAILY_LIMIT": "800"
+  },
+
+  // レート制限
+  "ratelimits": [
+    { "name": "AI_LIMITER",  "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "MSG_LIMITER", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
+  ]
+}

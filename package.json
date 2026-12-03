@@ -1,0 +1,16 @@
+{
+  "name": "sakurai-seitokai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "安城市立桜井中学校 生徒会ホームページ（Cloudflare Workers + D1 + Workers AI）",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:init": "wrangler d1 execute seitokai --remote --file=./schema.sql",
+    "db:init:local": "wrangler d1 execute seitokai --local --file=./schema.sql",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}
